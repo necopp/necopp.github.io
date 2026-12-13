@@ -3,21 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>chen · 计算机专业 AI 爱好者</title>
+<title>★ chen 的小窝 ★ 欢迎光临!!</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#fbfbfd; color:#1d1d1f; min-height:100vh; display:flex; align-items:center; justify-content:center; }
-  main { text-align:center; padding:48px 24px; }
-  h1 { font-size:56px; font-weight:700; letter-spacing:-0.02em; }
-  p { margin-top:16px; font-size:19px; color:#6e6e73; }
-  a { color:#1d1d1f; }
+  body {
+    font-family:"Comic Sans MS","PingFang SC","Microsoft YaHei",sans-serif;
+    background:#7ec8f7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ctext x='8' y='22' font-size='16' fill='%23ffffff' opacity='0.55'%3E★%3C/text%3E%3Ctext x='38' y='50' font-size='12' fill='%23fff7ae' opacity='0.7'%3E★%3C/text%3E%3C/svg%3E");
+    color:#333; padding:18px 12px 40px;
+  }
+  .wrap { max-width:860px; margin:0 auto; }
+  .marquee { background:#ff5d8f; color:#fff; border:3px solid #333; border-radius:12px; padding:8px 0; overflow:hidden; white-space:nowrap; font-weight:bold; box-shadow:4px 4px 0 #333; }
+  .marquee span { display:inline-block; padding-left:100%; animation:scroll 16s linear infinite; }
+  @keyframes scroll { to { transform:translateX(-100%); } }
+  header { text-align:center; margin:26px 0 8px; }
+  h1 {
+    display:inline-block; font-size:clamp(38px,8vw,64px); color:#fff;
+    text-shadow:3px 3px 0 #ff5d8f, 6px 6px 0 #333; letter-spacing:2px;
+    transform:rotate(-2deg);
+  }
+  .subtitle { display:inline-block; margin-top:14px; background:#fff7ae; border:3px dashed #ff5d8f; border-radius:999px; padding:6px 20px; font-weight:bold; transform:rotate(1deg); }
+  nav { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:24px 0; }
+  nav a {
+    text-decoration:none; color:#333; font-weight:bold; padding:9px 20px;
+    border:3px solid #333; border-radius:999px; box-shadow:3px 3px 0 #333;
+    transition:transform .1s;
+  }
+  nav a:hover { transform:translate(-1px,-1px) rotate(-1deg); box-shadow:4px 4px 0 #333; }
+  nav a:nth-child(1){background:#ffd93d} nav a:nth-child(2){background:#6bcb77}
+  nav a:nth-child(3){background:#ff9f45} nav a:nth-child(4){background:#c3a6ff}
+  .card {
+    background:#fffdf5; border:3px solid #333; border-radius:18px;
+    box-shadow:6px 6px 0 rgba(51,51,51,.85); padding:22px; margin:20px 0;
+  }
+  .card h2 { font-size:24px; margin-bottom:14px; }
+  .card h2 .tag { font-size:13px; background:#ff5d8f; color:#fff; border:2px solid #333; border-radius:8px; padding:2px 8px; vertical-align:middle; margin-left:8px; }
+  .post { border-top:2px dashed #bbb; padding:14px 2px; }
+  .post:first-of-type { border-top:none; }
+  .post h3 { font-size:19px; }
+  .post h3 a { color:#2563eb; text-decoration:none; }
+  .post h3 a:hover { color:#ff5d8f; text-decoration:underline wavy; }
+  .post p { color:#555; margin-top:6px; line-height:1.7; font-size:15px; }
+  .date { font-size:13px; color:#999; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .find { border:3px solid #333; border-radius:14px; padding:16px; box-shadow:4px 4px 0 #333; }
+  .find:nth-child(1){background:#ffe3ec} .find:nth-child(2){background:#e3f6e8}
+  .find:nth-child(3){background:#fff3d6} .find:nth-child(4){background:#e8e3ff}
+  .find b { font-size:17px; } .find p { font-size:14px; color:#555; margin-top:6px; line-height:1.6; }
+  .counter { text-align:center; font-weight:bold; }
+  .counter .num { display:inline-block; background:#222; color:#7CFC00; font-family:"Courier New",monospace; letter-spacing:6px; padding:4px 12px; border-radius:6px; border:2px inset #666; }
+  footer { text-align:center; color:#fff; font-weight:bold; text-shadow:1px 1px 0 #333; margin-top:28px; line-height:2; }
+  .blink { animation:blink 1s steps(1) infinite; color:#ff5d8f; }
+  @keyframes blink { 50% { opacity:0; } }
+  @media (max-width:560px){ .card{padding:16px} }
 </style>
 </head>
 <body>
-<main>
-  <h1>chen</h1>
-  <p>计算机专业 · AI 爱好者</p>
-  <p><a href="mailto:linkzihy@gmail.com">linkzihy@gmail.com</a></p>
-</main>
+<div class="wrap">
+  <div class="marquee"><span>★ 欢迎来到 chen 的小窝 ★ 计算机专业 · AI 爱好者 ★ 记得把本站加入收藏夹哦 ★ 建设中，敬请期待更多内容 ★</span></div>
+
+  <header>
+    <h1>chen 的小窝</h1><br>
+    <span class="subtitle">~ 计算机专业 · AI 爱好者 ~</span>
+  </header>
+
+  <nav>
+    <a href="#posts">📝 文章</a>
+    <a href="#finds">🔍 发现</a>
+    <a href="#about">🐱 关于我</a>
+    <a href="mailto:linkzihy@gmail.com">✉️ 写信给我</a>
+  </nav>
+
+  <section class="card" id="posts">
+    <h2>📝 最新文章 <span class="tag">NEW!</span></h2>
+    <article class="post">
+      <div class="date">2026-12-09</div>
+      <h3><a href="#">fastsh：给 Windows 上的 AI 助手装个涡轮</a></h3>
+      <p>一个让 AI 助手在 Windows 上跑得更快的工具，安装前先验 SHA256，装完跑 doctor 自检。</p>
+    </article>
+    <article class="post">
+      <div class="date">2026-12-01</div>
+      <h3><a href="#">Anthropic 格密码研究，后续盯点简报</a></h3>
+      <p>四篇理论论文到底动没动后量子密码的地基？结论先行：没事，但值得盯。</p>
+    </article>
+    <article class="post">
+      <div class="date">2026-12-01</div>
+      <h3><a href="#">湖边回头视频的提示词方法</a></h3>
+      <p>怎么把一段治愈系小视频的镜头、光线和动作写进提示词里。</p>
+    </article>
+  </section>
+
+  <section class="card" id="finds">
+    <h2>🔍 好玩的发现</h2>
+    <div class="grid">
+      <div class="find"><b>React Bits</b><p>现成的动画组件库，拿来就能给网页加特效。</p></div>
+      <div class="find"><b>Libraries.dev</b><p>逛开源库的好地方，像逛应用商店一样。</p></div>
+      <div class="find"><b>CIRG</b><p>收藏夹里的宝藏站点之一。</p></div>
+      <div class="find"><b>fastsh</b><p>给 Windows 上的 AI 助手装个涡轮。</p></div>
+    </div>
+  </section>
+
+  <section class="card" id="about">
+    <h2>🐱 关于我</h2>
+    <p style="line-height:1.9">你好，我是 chen，计算机专业，AI 爱好者。读后量子密码的论文，也做 AI 影像，顺手收藏好玩的工具。联系我：<a href="mailto:linkzihy@gmail.com">linkzihy@gmail.com</a></p>
+  </section>
+
+  <section class="card counter">
+    你是第 <span class="num">0001314</span> 位访客 <span class="blink">♥</span>
+  </section>
+
+  <footer>
+    ★ 本站最佳浏览分辨率 1024×768 ★<br>
+    © 2026 chen 的小窝 · necopp.github.io
+  </footer>
+</div>
 </body>
 </html>
