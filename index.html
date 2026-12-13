@@ -8,8 +8,8 @@
   *{margin:0;padding:0;box-sizing:border-box}
   body{
     font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    color:#1d1d1f;min-height:100vh;display:flex;align-items:center;justify-content:center;
-    background:#f5f5f7;overflow:hidden;position:relative;padding:24px;
+    color:#1d1d1f;min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    background:#f5f5f7;overflow-x:hidden;position:relative;padding:36px 20px 28px;
   }
   .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
   .b1{width:520px;height:520px;background:#cfe4ff;top:-160px;left:-120px;animation:drift 18s ease-in-out infinite alternate}
@@ -17,7 +17,7 @@
   .b3{width:340px;height:340px;background:#e2f5e3;top:45%;left:55%;animation:drift 26s ease-in-out infinite alternate}
   @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,36px) scale(1.12)}}
   .glass{
-    position:relative;text-align:center;padding:64px 72px;border-radius:36px;
+    position:relative;text-align:center;padding:52px 64px 40px;border-radius:36px;width:min(680px,100%);
     background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
     backdrop-filter:blur(28px) saturate(180%);
     -webkit-backdrop-filter:blur(28px) saturate(180%);
@@ -28,21 +28,20 @@
     content:"";position:absolute;inset:0;border-radius:36px;pointer-events:none;
     background:radial-gradient(120% 70% at 20% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 55%);
   }
-  h1{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
-  .sub{margin-top:18px;font-size:19px;color:#515154}
-  .mail{
-    display:inline-block;margin-top:34px;padding:12px 28px;border-radius:999px;
-    color:#1d1d1f;text-decoration:none;font-size:16px;font-weight:500;
-    background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.45));
-    backdrop-filter:blur(16px) saturate(180%);
-    -webkit-backdrop-filter:blur(16px) saturate(180%);
-    border:1px solid rgba(255,255,255,.9);
-    box-shadow:0 8px 24px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,1);
-    transition:transform .2s,box-shadow .2s;
+  h1{font-size:60px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+  .sub{margin-top:14px;font-size:18px;color:#515154}
+  .game-wrap{margin-top:34px;position:relative}
+  canvas{
+    width:100%;height:auto;display:block;border-radius:20px;cursor:pointer;touch-action:manipulation;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25));
+    border:1px solid rgba(255,255,255,.8);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -12px 24px rgba(0,0,0,.04);
   }
-  .mail:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,1)}
-  .mail:active{transform:scale(.97)}
-  @media(max-width:560px){.glass{padding:48px 36px;border-radius:30px}h1{font-size:48px}}
+  .hint{margin-top:12px;font-size:13px;color:#86868b}
+  footer{position:relative;margin-top:auto;padding-top:34px;font-size:13px;color:#86868b;text-align:center}
+  footer a{color:#86868b;text-decoration:none}
+  footer a:hover{color:#1d1d1f}
+  @media(max-width:560px){.glass{padding:42px 26px 32px;border-radius:30px}h1{font-size:46px}}
   @media(prefers-reduced-motion:reduce){.blob{animation:none}}
 </style>
 </head>
@@ -51,7 +50,126 @@
 <main class="glass">
   <h1>chen</h1>
   <p class="sub">计算机专业 · AI 爱好者</p>
-  <a class="mail" href="mailto:linkzihy@163.com">linkzihy@163.com</a>
+  <div class="game-wrap">
+    <canvas id="game" width="560" height="180"></canvas>
+    <p class="hint">空格 / 点击 / 触摸跳跃 · 躲开仙人掌</p>
+  </div>
 </main>
+<footer><a href="mailto:linkzihy@163.com">linkzihy@163.com</a></footer>
+<script>
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height,GROUND=H-28;
+let state='ready',score=0,best=+(localStorage.getItem('dino-best')||0),speed=6,frame=0;
+let dino={x:52,y:GROUND-44,w:38,h:44,vy:0,ground:true,leg:0};
+let obstacles=[],clouds=[{x:120,y:34},{x:330,y:22},{x:480,y:44}];
+
+function reset(){
+  score=0;speed=6;frame=0;obstacles=[];
+  dino.y=GROUND-dino.h;dino.vy=0;dino.ground=true;
+}
+function jump(){
+  if(state==='ready'){state='run';reset();}
+  else if(state==='over'){state='run';reset();return;}
+  if(dino.ground){dino.vy=-13.5;dino.ground=false;}
+}
+addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}
+});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+
+function drawDino(){
+  const {x,y}=dino,run=dino.ground&&state==='run';
+  const l1=run?(Math.floor(frame/6)%2?6:-2):4, l2=run?(Math.floor(frame/6)%2?-2:6):-2;
+  ctx.fillStyle='#535353';
+  // tail
+  ctx.beginPath();ctx.moveTo(x+2,y+26);ctx.lineTo(x-14,y+16);ctx.lineTo(x+2,y+14);ctx.closePath();ctx.fill();
+  // body
+  ctx.beginPath();ctx.roundRect(x,y+12,34,24,7);ctx.fill();
+  // head
+  ctx.beginPath();ctx.roundRect(x+18,y,24,22,6);ctx.fill();
+  // jaw
+  ctx.fillRect(x+30,y+16,12,6);
+  // arm
+  ctx.fillRect(x+26,y+24,10,5);
+  // legs
+  ctx.fillRect(x+6,y+34,8,10+l1);ctx.fillRect(x+22,y+34,8,10+l2);
+  // eye
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+33,y+8,3.4,0,7);ctx.fill();
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x+34,y+8,1.8,0,7);ctx.fill();
+}
+function drawCactus(o){
+  ctx.fillStyle='#2e9e5b';
+  const {x,h}=o,y=GROUND-h;
+  ctx.beginPath();ctx.roundRect(x,y,14,h,7);ctx.fill();
+  ctx.beginPath();ctx.roundRect(x-9,y+h*.35,8,h*.32,4);ctx.fill();
+  ctx.fillRect(x-9,y+h*.58,12,6);
+  ctx.beginPath();ctx.roundRect(x+15,y+h*.22,8,h*.34,4);ctx.fill();
+  ctx.fillRect(x+11,y+h*.46,12,6);
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // clouds
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  clouds.forEach(c=>{
+    ctx.beginPath();
+    ctx.ellipse(c.x,c.y,26,10,0,0,7);ctx.ellipse(c.x+18,c.y+3,20,8,0,0,7);
+    ctx.fill();
+  });
+  // ground
+  ctx.strokeStyle='#b9b9bf';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,GROUND+1);ctx.lineTo(W,GROUND+1);ctx.stroke();
+  ctx.fillStyle='#c9c9cf';
+  for(let i=0;i<14;i++){
+    const gx=((i*47-(frame*speed)%47)+W)%W;
+    ctx.fillRect(gx,GROUND+8+(i%3)*5,10,2);
+  }
+  obstacles.forEach(drawCactus);
+  drawDino();
+  // score
+  ctx.fillStyle='#86868b';ctx.font='600 15px "Courier New",monospace';ctx.textAlign='right';
+  ctx.fillText(String(Math.floor(score)).padStart(5,'0'),W-14,26);
+  if(best>0)ctx.fillText('HI '+String(best).padStart(5,'0'),W-86,26);
+  ctx.textAlign='center';
+  if(state==='ready'){
+    ctx.fillStyle='#1d1d1f';ctx.font='600 19px -apple-system,"PingFang SC",sans-serif';
+    ctx.fillText('小恐龙跳跃',W/2,64);
+    ctx.fillStyle='#86868b';ctx.font='14px -apple-system,"PingFang SC",sans-serif';
+    ctx.fillText('按空格或点一下开始',W/2,90);
+  }
+  if(state==='over'){
+    ctx.fillStyle='#1d1d1f';ctx.font='700 22px -apple-system,"PingFang SC",sans-serif';
+    ctx.fillText('游戏结束',W/2,70);
+    ctx.fillStyle='#86868b';ctx.font='14px -apple-system,"PingFang SC",sans-serif';
+    ctx.fillText('再点一下重来',W/2,96);
+  }
+}
+function tick(){
+  frame++;
+  clouds.forEach(c=>{c.x-=state==='run'?speed*.18:.25;if(c.x<-50)c.x=W+50;});
+  if(state==='run'){
+    score+=speed*.09;
+    speed=Math.min(13,6+score/220);
+    dino.vy+=0.72;dino.y+=dino.vy;
+    if(dino.y>=GROUND-dino.h){dino.y=GROUND-dino.h;dino.vy=0;dino.ground=true;}
+    if(obstacles.length===0||W-obstacles[obstacles.length-1].x>210+Math.random()*170){
+      if(Math.random()<.02||obstacles.length===0&&frame>40)
+        obstacles.push({x:W+20,h:34+Math.random()*26});
+    }
+    obstacles.forEach(o=>o.x-=speed);
+    obstacles=obstacles.filter(o=>o.x>-40);
+    for(const o of obstacles){
+      const dx=dino.x+6,dy=dino.y+4,dw=dino.w-8,dh=dino.h-4;
+      if(dx<o.x+13&&dx+dw>o.x+1&&dy+dh>GROUND-o.h){
+        state='over';
+        best=Math.max(best,Math.floor(score));
+        localStorage.setItem('dino-best',best);
+      }
+    }
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+draw();tick();
+</script>
 </body>
 </html>
