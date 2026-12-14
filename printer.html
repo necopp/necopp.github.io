@@ -83,10 +83,8 @@
 
 <div class="actions">
   <button class="btn btn-print" id="printBtn">打印图片</button>
-  <button class="btn btn-leave" id="leaveBtn">留一张图</button>
 </div>
-<p class="note">↑ 打印一张陌生人留下的照片，或者把你的留给下一个陌生人</p>
-<input type="file" id="file" accept="image/*">
+<p class="note">↑ 打印一张照片，看看今天的运气</p>
 
 <div class="stage">
   <div class="printer" id="printer">
@@ -157,7 +155,7 @@ function pick(){
 
 $('printBtn').onclick=()=>{
   if(busy)return;busy=true;
-  $('printBtn').disabled=$('leaveBtn').disabled=true;
+  $('printBtn').disabled=true;
   const choice=pick();lastSrc=choice.src;
   $('lcd').textContent='进纸中…';$('led').classList.add('busy');
   $('printer').classList.add('shake');$('knob').classList.add('spin');
@@ -200,7 +198,7 @@ $('printBtn').onclick=()=>{
             $('printer').classList.remove('shake');$('knob').classList.remove('spin');
             tearSound();
             toast(choice.mine?'这张是你自己留下的——池子里暂时只有你的照片':'打印完成，这是陌生人留给你的');
-            busy=false;$('printBtn').disabled=$('leaveBtn').disabled=false;
+            busy=false;$('printBtn').disabled=false;
           },350);
         }
       }
@@ -211,36 +209,11 @@ $('printBtn').onclick=()=>{
     $('lcd').textContent='就绪';$('led').classList.remove('busy');
     $('printer').classList.remove('shake');$('knob').classList.remove('spin');
     toast('这张照片没打印出来，再试一次');busy=false;
-    $('printBtn').disabled=$('leaveBtn').disabled=false;
+    $('printBtn').disabled=false;
   };
   img.src=choice.src;
 };
 
-$('leaveBtn').onclick=()=>$('file').click();
-$('file').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    const img=new Image();
-    img.onload=()=>{
-      const scale=Math.min(1,800/Math.max(img.width,img.height));
-      const c=document.createElement('canvas');
-      c.width=img.width*scale;c.height=img.height*scale;
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      pool.push({src:c.toDataURL('image/jpeg',.82),mine:true});
-      savePool();
-      beep(520,.12,'sine',.06);beep(780,.16,'sine',.06,.12);
-      toast('收好了，你的照片会留给下一个陌生人');
-    };
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(f);
-  e.target.value='';
-};
-addEventListener('paste',e=>{
-  const item=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));
-  if(item){const dt=new DataTransfer();dt.items.add(item.getAsFile());$('file').files=dt.files;$('file').dispatchEvent(new Event('change'));}
-});
 $('soundBtn').onclick=()=>{
   soundOn=!soundOn;
   $('soundBtn').textContent='音效：'+(soundOn?'开':'关');
