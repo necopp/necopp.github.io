@@ -60,7 +60,9 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   .brand{text-align:center;margin-top:16px;letter-spacing:5px;font-size:13px;color:#9a8d70;font-weight:700}
   .slot{height:10px;margin:14px 6px 0;border-radius:5px;background:#3a352b;box-shadow:inset 0 3px 6px #000}
-  .paper-wrap{overflow:hidden;max-height:0;transition:max-height 2.6s ease}
+  .paper-wrap{overflow:hidden;height:0;position:relative}
+  .print-head{position:absolute;top:0;left:22px;right:22px;height:3px;background:linear-gradient(90deg,transparent,#ffb35c,transparent);opacity:0;pointer-events:none;z-index:2}
+  .print-head.on{opacity:.9}
   .paper{
     margin:0 22px;background:#fffdf8;padding:16px 16px 12px;
     box-shadow:0 14px 30px rgba(90,70,30,.18);
@@ -98,7 +100,7 @@
     <div class="brand">PX-58 THERMAL</div>
     <div class="slot"></div>
   </div>
-  <div class="paper-wrap" id="paperWrap">
+  <div class="paper-wrap" id="paperWrap"><div class="print-head" id="printHead"></div>
     <div class="paper">
       <div class="head">陌生人打印机 · 来自陌生人的照片</div>
       <img id="paperImg" alt="打印出的照片">
@@ -159,24 +161,51 @@ $('printBtn').onclick=()=>{
   const choice=pick();lastSrc=choice.src;
   $('lcd').textContent='进纸中…';$('led').classList.add('busy');
   $('printer').classList.add('shake');$('knob').classList.add('spin');
-  $('paperWrap').style.maxHeight='0';
-  printSound();
+  const wrap=$('paperWrap');
+  wrap.style.height='0px';
+  beep(220,.08,'square',.05);beep(180,.08,'square',.05,.12);
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{
+    $('paperImg').src=choice.src;
+    const now=new Date();
+    $('paperFoot').textContent=now.toLocaleString('zh-CN')+' · 谢谢你，陌生人';
+    // measure full paper height while hidden
+    wrap.style.height='auto';
+    const full=wrap.scrollHeight;
+    wrap.style.height='0px';
     setTimeout(()=>{
       $('lcd').textContent='打印中…';
-      $('paperImg').src=choice.src;
-      const now=new Date();
-      $('paperFoot').textContent=now.toLocaleString('zh-CN')+' · 谢谢你，陌生人';
-      requestAnimationFrame(()=>{$('paperWrap').style.maxHeight='760px';});
-      setTimeout(()=>{
-        $('lcd').textContent='完成';$('led').classList.remove('busy');
-        $('printer').classList.remove('shake');$('knob').classList.remove('spin');
-        tearSound();
-        toast(choice.mine?'这张是你自己留下的——池子里暂时只有你的照片':'打印完成，这是陌生人留给你的');
-        busy=false;$('printBtn').disabled=$('leaveBtn').disabled=false;
-      },2700);
-    },650);
+      $('printHead').classList.add('on');
+      // stepper-motor feed: advance in small steps with tiny pauses, ~4.2s total
+      const DURATION=4200,STEP=14;
+      let fed=0;const t0=performance.now();
+      function feed(nowTs){
+        const elapsed=nowTs-t0;
+        const target=Math.min(full,full*(elapsed/DURATION));
+        // quantize to steps so it moves like a real thermal printer
+        const stepped=Math.floor(target/STEP)*STEP;
+        if(stepped>fed){
+          fed=stepped;
+          wrap.style.height=fed+'px';
+          beep(140+Math.random()*80,.04,'square',.04);
+          if(Math.random()<.3)beep(90,.05,'triangle',.03,.02);
+        }
+        if(elapsed<DURATION){
+          requestAnimationFrame(feed);
+        }else{
+          wrap.style.height=full+'px';
+          $('printHead').classList.remove('on');
+          setTimeout(()=>{
+            $('lcd').textContent='完成';$('led').classList.remove('busy');
+            $('printer').classList.remove('shake');$('knob').classList.remove('spin');
+            tearSound();
+            toast(choice.mine?'这张是你自己留下的——池子里暂时只有你的照片':'打印完成，这是陌生人留给你的');
+            busy=false;$('printBtn').disabled=$('leaveBtn').disabled=false;
+          },350);
+        }
+      }
+      requestAnimationFrame(feed);
+    },700);
   };
   img.onerror=()=>{
     $('lcd').textContent='就绪';$('led').classList.remove('busy');
